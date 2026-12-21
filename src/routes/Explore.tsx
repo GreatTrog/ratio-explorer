@@ -53,141 +53,63 @@ export default function Explore() {
   const equivs = useMemo(() => equivalentRatios(parts, 12), [parts])
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
-      <QuestionCard title="Play with a ratio">
+
+    <div className="workspace" data-red-blue={presetKey === 'red-blue'}>
+      <QuestionCard title="Build a ratio">
         <div className="grid gap-5">
-          <div className="rounded-3xl bg-gradient-to-br from-sky-500 to-violet-600 p-4 text-white shadow-sm">
-            <div className="text-xs font-bold uppercase tracking-wide opacity-90">Current ratio</div>
-            <div className="mt-1 text-3xl font-black">
-              {a}:{b}
-            </div>
-            <div className="mt-1 text-sm font-semibold opacity-90">
-              {labels[0]} : {labels[1]}
-              {k !== 1 ? `  |  x${k} = ${scaled.join(':')}` : null}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <div className="text-sm font-bold text-slate-900">Pick a story</div>
-            <select
-              className="h-12 rounded-2xl border-2 border-slate-200 bg-white px-3 text-base font-extrabold text-slate-900 shadow-sm"
-              value={presetKey}
-              onChange={(e) => setPresetKey(e.target.value)}
-            >
-              {LABEL_PRESETS.map((p) => (
-                <option key={p.key} value={p.key}>
-                  {p.a.icon} {p.a.label} & {p.b.icon} {p.b.label}
-                </option>
-              ))}
+          <label className="grid gap-2 text-sm font-semibold">Pick a story
+            <select value={presetKey} onChange={e => setPresetKey(e.target.value)}>
+              {LABEL_PRESETS.map(p => <option key={p.key} value={p.key}>
+                {p.a.icon} {p.a.label} &amp; {p.b.icon} {p.b.label}
+              </option>)}
             </select>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <Stepper label={`${preset.a.icon} Part A`} value={a} onChange={setA} min={1} max={12} />
-            <Stepper label={`${preset.b.icon} Part B`} value={b} onChange={setB} min={1} max={12} />
-          </div>
-
-          <SegmentedToggle<ViewMode>
-            label="View"
-            value={view}
-            options={[
-              { value: 'bar', label: 'Bar' },
-              { value: 'numberLine', label: 'Number line' },
-              { value: 'table', label: 'Table' },
-            ]}
-            onChange={setView}
-          />
-
-          <Stepper label="Scale (x k)" value={k} onChange={setK} min={1} max={12} />
-
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              className="h-12 flex-1 rounded-2xl bg-amber-400 px-4 font-extrabold text-slate-900 shadow-sm hover:bg-amber-300"
-              onClick={() => setShowSimplify(true)}
-            >
-              Simplify
-            </button>
-            <button
-              type="button"
-              className="h-12 flex-1 rounded-2xl bg-white px-4 font-extrabold text-slate-900 shadow-sm hover:bg-slate-50"
-              onClick={() => setShowEquivs((v) => !v)}
-            >
-              {showEquivs ? 'Hide equivalents' : 'Show equivalents'}
-            </button>
-          </div>
-
-          <label className="flex items-center gap-3 rounded-2xl border-2 border-slate-200 bg-white p-3 shadow-sm">
-            <input
-              type="checkbox"
-              className="h-5 w-5"
-              checked={pattern}
-              onChange={(e) => setPattern(e.target.checked)}
-            />
-            <span className="text-sm font-extrabold text-slate-900">Pattern overlay</span>
           </label>
+          <div className="parts">
+            <Stepper label={preset.a.label} value={a} onChange={setA} min={1} max={12} />
+            <Stepper label={preset.b.label} value={b} onChange={setB} min={1} max={12} />
+          </div>
+          <Stepper label="Scale factor" value={k} onChange={setK} min={1} max={12} />
+          {view === 'bar' && <label><input type="checkbox" checked={pattern}
+            onChange={e => setPattern(e.target.checked)} /> Show patterns</label>}
+          <button className="primary" aria-expanded={showSimplify} onClick={() => setShowSimplify(!showSimplify)}>
+            {showSimplify ? 'Hide simplification' : 'Simplify'}
+          </button>
+          <button className="secondary" aria-expanded={showEquivs} onClick={() => setShowEquivs(!showEquivs)}>
+            {showEquivs ? 'Hide equivalents' : 'Show equivalents'}
+          </button>
         </div>
       </QuestionCard>
 
-      <div className="grid gap-6">
-        {view === 'bar' ? (
-          <BarModel parts={parts} labels={labels} scaleFactor={k} pattern={pattern} />
-        ) : view === 'numberLine' ? (
-          <DoubleNumberLine parts={parts} labels={labels} scaleFactor={k} />
-        ) : (
-          <RatioTable parts={parts} labels={labels} scaleFactor={k} />
-        )}
-
-        {showEquivs ? (
-          <QuestionCard title="Equivalent ratios">
-            <div className="text-sm font-semibold text-slate-800">Tap one to set k.</div>
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              {equivs.map((p, idx) => {
-                const kk = idx + 2
-                return (
-                  <button
-                    key={kk}
-                    type="button"
-                    className="rounded-2xl border-2 border-slate-200 bg-white p-3 text-left font-extrabold text-slate-900 shadow-sm hover:bg-slate-50"
-                    onClick={() => setK(kk)}
-                  >
-                    {parts.join(':')} x{kk} = {p.join(':')}
-                  </button>
-                )
-              })}
-            </div>
-          </QuestionCard>
-        ) : null}
-
-        {showSimplify ? (
-          <QuestionCard
-            title="Simplify"
-            actions={
-              <button
-                type="button"
-                className="h-11 rounded-2xl bg-white px-4 font-extrabold text-slate-900 shadow-sm hover:bg-slate-50"
-                onClick={() => setShowSimplify(false)}
-              >
-                Close
-              </button>
-            }
-          >
-            <div className="grid gap-4">
-              <div className="rounded-2xl bg-slate-900 p-4 text-base font-extrabold text-white">
-                {scaled.join(':')} divided by {simplifyResult.factor} = {simplifyResult.simplifiedParts.join(':')}
-              </div>
-              <BarModel
-                parts={simplifyResult.factor > 1 ? simplifyResult.simplifiedParts : scaled}
-                labels={labels}
-                scaleFactor={simplifyResult.factor > 1 ? simplifyResult.factor : 1}
-                pattern={pattern}
-                renderMode={simplifyResult.factor > 1 ? 'scaleGroups' : 'flat'}
-              />
-            </div>
-          </QuestionCard>
-        ) : null}
+      <div className="grid min-w-0 gap-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="eyebrow">Current ratio</div>
+            <h1 className="mt-1 text-4xl font-bold tracking-tight">
+              <span className="part-a">{scaled[0]}</span> : <span className="part-b">{scaled[1]}</span>
+            </h1>
+          </div>
+          <SegmentedToggle<ViewMode> label="View" value={view} options={[
+            { value: 'bar', label: 'Bar' },
+            { value: 'numberLine', label: 'Number line' },
+            { value: 'table', label: 'Table' },
+          ]} onChange={setView} />
+        </div>
+        {view === 'bar' ? <BarModel parts={parts} labels={labels} scaleFactor={k} pattern={pattern} /> :
+          view === 'numberLine' ? <DoubleNumberLine parts={parts} labels={labels} scaleFactor={k} /> :
+          <RatioTable parts={parts} labels={labels} scaleFactor={k} />}
+        {showSimplify && <div className="grid gap-3 reveal">
+          <h2 className="text-lg font-bold">{simplifyResult.factor === 1 ? 'Already in simplest form' :
+            `Divide both parts by ${simplifyResult.factor} to get ${simplifyResult.simplifiedParts.join(':')}`}</h2>
+          {simplifyResult.factor > 1 && <BarModel parts={scaled} labels={labels}
+            chunkSize={simplifyResult.factor} pattern={pattern} />}
+        </div>}
+        {showEquivs && <QuestionCard title="Choose an equivalent ratio">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {equivs.map((p, i) => <button className="secondary" key={i} aria-pressed={k === i + 2}
+              onClick={() => setK(i + 2)}>×{i + 2} → {p.join(':')}</button>)}
+          </div>
+        </QuestionCard>}
       </div>
     </div>
   )
 }
-

@@ -17,12 +17,11 @@ export default function Stepper({
   const incDisabled = value + step > max
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="grid min-w-0 gap-2">
       <div className="text-sm font-bold text-slate-900">{label}</div>
-      <div className="flex items-center gap-2">
+      <div className="stepper">
         <button
           type="button"
-          className="h-12 w-12 rounded-2xl bg-rose-500 text-2xl font-extrabold text-white shadow-sm hover:bg-rose-600 disabled:opacity-40"
           onClick={() => onChange(Math.max(min, value - step))}
           disabled={decDisabled}
           aria-label={`${label}: decrease`}
@@ -30,7 +29,7 @@ export default function Stepper({
           -
         </button>
         <input
-          className="h-12 w-24 rounded-2xl border-2 border-slate-200 bg-white px-3 text-center text-xl font-extrabold text-slate-900 shadow-sm"
+          aria-label={label}
           type="number"
           inputMode="numeric"
           min={min}
@@ -39,12 +38,11 @@ export default function Stepper({
           value={value}
           onChange={(e) => {
             const parsed = Number(e.target.value)
-            if (Number.isFinite(parsed)) onChange(Math.min(max, Math.max(min, parsed)))
+            if (Number.isInteger(parsed)) onChange(Math.min(max, Math.max(min, parsed)))
           }}
         />
         <button
           type="button"
-          className="h-12 w-12 rounded-2xl bg-emerald-500 text-2xl font-extrabold text-white shadow-sm hover:bg-emerald-600 disabled:opacity-40"
           onClick={() => onChange(Math.min(max, value + step))}
           disabled={incDisabled}
           aria-label={`${label}: increase`}
@@ -55,4 +53,3 @@ export default function Stepper({
     </div>
   )
 }
-
