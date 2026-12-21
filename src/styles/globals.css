@@ -65,3 +65,7 @@ input[type=checkbox] { @apply mr-2 h-5 w-5 align-middle accent-indigo-700; }
   .parts { grid-template-columns: 1fr; }
   .stepper button { width: 44px; }
 }
+
+
+.activity-link { @apply border-b-2 border-transparent px-2 py-3 text-sm font-bold text-slate-600 hover:text-indigo-800; }
+.activity-link[aria-current=page] { @apply border-indigo-600 text-indigo-700; }
