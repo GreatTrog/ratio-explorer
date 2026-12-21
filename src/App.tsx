@@ -1,4 +1,5 @@
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import Apply from './routes/Apply'
 import Explore from './routes/Explore'
 import Master from './routes/Master'
 import Practise from './routes/Practise'
@@ -31,6 +32,7 @@ function App() {
             <TopLink to="/">Explore</TopLink>
             <TopLink to="/practise">Practise</TopLink>
             <TopLink to="/master">Master</TopLink>
+            <TopLink to="/apply">Apply</TopLink>
           </nav>
         </div>
       </header>
@@ -40,6 +42,7 @@ function App() {
           <Route path="/" element={<Explore />} />
           <Route path="/practise" element={<Practise />} />
           <Route path="/master" element={<Master />} />
+          <Route path="/apply" element={<Apply />} />
           <Route path="/questions" element={<Navigate to="/practise" replace />} />
         </Routes>
       </main>
@@ -54,7 +57,7 @@ function TopLink({ to, children }: { to: string; children: string }) {
       end={to === '/'}
       className={({ isActive }) =>
         [
-          'inline-flex h-11 items-center rounded-xl px-3 text-sm font-bold transition',
+          'inline-flex h-11 items-center rounded-xl px-2 sm:px-3 text-sm font-bold transition',
           isActive
             ? 'bg-indigo-700 text-white'
             : 'text-slate-700 hover:bg-slate-50',
