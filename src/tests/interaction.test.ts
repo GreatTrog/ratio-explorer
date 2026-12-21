@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
-import Apply from '../routes/Apply'
+import RecipeKitchen from '../routes/RecipeKitchen'
 import Explore from '../routes/Explore'
 import Master from '../routes/Master'
 import Practise from '../routes/Practise'
@@ -129,7 +129,7 @@ it('opens Apply from the navigation and updates the recipe measures', () => {
 })
 
 it('compares both methods for pasta and updates the working for other ingredients and servings', () => {
-  act(() => root.render(createElement(Apply)))
+  act(() => root.render(createElement(RecipeKitchen)))
   selectOption('Tomato pasta')
   expect(document.body.textContent).toContain('6 ÷ 4 = 1.5')
   expect(document.body.textContent).toContain('320 g × 1.5 = 480 g')
@@ -155,7 +155,7 @@ function submitAmount(value: string) {
 }
 
 it('hides the answer, offers staged hints and reveals the model on success', () => {
-  act(() => root.render(createElement(Apply)))
+  act(() => root.render(createElement(RecipeKitchen)))
   click('Missing amount')
   const flour = document.querySelector('tbody tr:first-child')!
   expect(flour.textContent).toContain('? g')
@@ -180,7 +180,7 @@ it('hides the answer, offers staged hints and reveals the model on success', () 
 })
 
 it('resets scaling feedback when changing servings and recipes', () => {
-  act(() => root.render(createElement(Apply)))
+  act(() => root.render(createElement(RecipeKitchen)))
   expect(document.body.textContent).not.toContain('Convert')
   click('Missing amount')
   submitAmount('50')
@@ -199,4 +199,56 @@ it('resets scaling feedback when changing servings and recipes', () => {
   expect(document.body.textContent).toContain('1000 ml')
   expect(document.body.textContent).not.toMatch(/\b(kg|L)\b/)
   expect(document.body.textContent).toContain('Correct!')
+})
+
+
+function openStudio() {
+  act(() => root.render(createElement(MemoryRouter, { initialEntries: ['/apply'] }, createElement(App))))
+  act(() => document.querySelector<HTMLAnchorElement>('a[href="/apply/design-studio"]')!.click())
+}
+
+it('compares drawings, changes scale and returns to the kitchen', () => {
+  openStudio()
+  expect(document.body.textContent).toContain('Width 6 × 1.5 = 9 squares')
+  click('×0.5')
+  expect(document.body.textContent).toContain('Height 4 × 0.5 = 2 squares')
+  selectOption('Boat sail')
+  expect(document.body.textContent).toContain('Width 4 × 0.5 = 2 squares')
+  act(() => document.querySelector<HTMLAnchorElement>('.activity-link[href="/apply"]')!.click())
+  expect(document.querySelector('h1')?.textContent).toBe('Recipe Kitchen')
+})
+
+it('supports drawing, checking, correcting and moving on', () => {
+  openStudio()
+  click('Draw it')
+  click('Across 9, up 0')
+  click('Across 9, up 6')
+  click('Across 0, up 5')
+  expect(document.querySelectorAll('svg[aria-label^="12 by 12"]')[1].textContent).toBe('1234')
+  click('Check')
+  expect(document.body.textContent).toContain('corner 4')
+  click('Undo')
+  click('Across 0, up 6')
+  click('Check')
+  expect(document.body.textContent).toContain('Correct!')
+  click('Next challenge')
+  expect(document.body.textContent).toContain('1 of 5 corners')
+  expect(document.body.textContent).not.toContain('Correct!')
+})
+
+it('moves keyboard focus, clears corners and resets a drawing on scale changes', () => {
+  openStudio()
+  click('Draw it')
+  const origin = document.querySelector<HTMLButtonElement>('[aria-label="Across 0, up 0"]')!
+  origin.focus()
+  act(() => origin.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true })))
+  expect(document.activeElement?.getAttribute('aria-label')).toBe('Across 0, up 1')
+  click('Across 0, up 1')
+  click('Clear')
+  expect(document.body.textContent).toContain('1 of 4 corners')
+  click('Across 0, up 1')
+  click('Hint')
+  click('×2')
+  expect(document.body.textContent).toContain('1 of 4 corners')
+  expect(document.body.textContent).not.toContain('Hide hint')
 })

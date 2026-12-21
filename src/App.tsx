@@ -42,7 +42,7 @@ function App() {
           <Route path="/" element={<Explore />} />
           <Route path="/practise" element={<Practise />} />
           <Route path="/master" element={<Master />} />
-          <Route path="/apply" element={<Apply />} />
+          <Route path="/apply/*" element={<Apply />} />
           <Route path="/questions" element={<Navigate to="/practise" replace />} />
         </Routes>
       </main>
