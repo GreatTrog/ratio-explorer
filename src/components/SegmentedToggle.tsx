@@ -13,8 +13,8 @@ export default function SegmentedToggle<T extends string>({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <div className="text-sm font-medium text-slate-800">{label}</div>
-      <div className="inline-flex rounded-xl bg-slate-100 p-1">
+      <div className="sr-only">{label}</div>
+      <div className="inline-flex flex-wrap rounded-xl bg-slate-200 p-1">
         {options.map((opt) => {
           const active = opt.value === value
           return (
@@ -22,7 +22,7 @@ export default function SegmentedToggle<T extends string>({
               key={opt.value}
               type="button"
               className={[
-                'h-10 rounded-lg px-4 text-sm font-semibold transition',
+                'h-10 rounded-lg px-3 text-sm font-semibold transition',
                 active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-700 hover:text-slate-900',
               ].join(' ')}
               onClick={() => onChange(opt.value)}
@@ -36,4 +36,3 @@ export default function SegmentedToggle<T extends string>({
     </div>
   )
 }
-

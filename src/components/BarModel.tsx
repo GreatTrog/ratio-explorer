@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react'
 
-type PartStyle = { color: string }
 export type BarModelRenderMode = 'flat' | 'scaleGroups' | 'chunks'
 
 function blockStyle(color: string, pattern: boolean): CSSProperties {
@@ -37,149 +36,55 @@ export default function BarModel({
   unitValue?: number
   showUnitValueOnBlocks?: boolean
 }) {
-  const baseStyles: PartStyle[] = [
-    { color: '#2563eb' }, // blue
-    { color: '#f97316' }, // orange
-    { color: '#22c55e' }, // green (v1.1)
-  ]
 
-  const mode: BarModelRenderMode =
-    renderMode ?? (chunkSize && chunkSize > 1 ? 'chunks' : scaleFactor > 1 ? 'scaleGroups' : 'flat')
-
-  const showUnitText = Boolean(showUnitValueOnBlocks) && unitValue !== undefined && Number.isFinite(unitValue)
-  const unitText = showUnitText
-    ? Number.isInteger(unitValue)
-      ? String(unitValue)
-      : String(Math.round(unitValue * 100) / 100)
-    : ''
-
+  const grouped = renderMode !== 'flat' && scaleFactor > 1
+  const totals = parts.map(p => p * scaleFactor)
+  const chunk = chunkSize && chunkSize > 1 ? chunkSize : undefined
+  const longest = Math.max(...parts, chunk ?? 1)
   return (
-    <div className="rounded-3xl border-2 border-slate-200 bg-white/80 p-5 shadow-sm backdrop-blur">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="text-lg font-extrabold text-slate-900">Bar model</div>
-          <div className="mt-1 text-sm font-semibold text-slate-700">
-            Ratio: {parts.join(':')}
-            {scaleFactor !== 1 ? `  |  x${scaleFactor} = ${parts.map((p) => p * scaleFactor).join(':')}` : null}
-          </div>
-        </div>
-        <div className="text-sm font-semibold text-slate-700">{pattern ? 'Patterns: on' : 'Patterns: off'}</div>
+    <section className="panel">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-bold">Bar model</h2>
+        <strong className="text-xl tracking-wide" aria-live="polite">
+          {parts.join(' : ')}{grouped && ` × ${scaleFactor} = ${totals.join(' : ')}`}
+        </strong>
       </div>
-
-      <div className="mt-4 space-y-4">
-        {parts.map((baseCount, partIndex) => {
-          const label = labels[partIndex] ?? `Part ${partIndex + 1}`
-          const style = baseStyles[partIndex] ?? { color: '#0f766e' }
-          const isHighlight = highlightPartIndex === partIndex
-          const value = partValues?.[partIndex]
-
-          const flatCount = baseCount * scaleFactor
-          const usedChunk = mode === 'chunks' && chunkSize && chunkSize > 1 ? chunkSize : undefined
-
-          const headerRight =
-            mode === 'scaleGroups' && scaleFactor > 1
-              ? `${scaleFactor} groups of ${baseCount} = ${flatCount}`
-              : mode === 'chunks' && usedChunk
-                ? `${flatCount} (grouped in ${usedChunk}s)`
-                : `${flatCount}`
-
-          const canShowUnitInsideBlocks = showUnitText && flatCount <= 60
-
+      <div className="graph mt-5 grid gap-6" style={{ '--longest': longest } as CSSProperties}>
+        {totals.map((total, i) => {
+          const size = chunk ?? (grouped ? parts[i] : total)
+          const groups = total / size
+          const label = labels[i]
           return (
-            <div
-              key={`${label}-${partIndex}`}
-              className={[
-                'rounded-3xl border-2 p-4',
-                isHighlight
-                  ? 'border-yellow-400 shadow-[0_0_0_4px_rgba(250,204,21,0.35)]'
-                  : 'border-slate-200',
-              ].join(' ')}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="text-base font-extrabold text-slate-900">{label}</div>
-                  {showPartValues && value !== undefined ? (
-                    <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-sky-500 px-3 py-1 text-sm font-black text-white shadow-sm">
-                      = {value}
-                    </div>
-                  ) : null}
-                </div>
-                <div className="text-sm font-semibold text-slate-700">{headerRight}</div>
+            <div key={i} className={highlightPartIndex === i ? 'rounded-lg ring-4 ring-amber-300 ring-offset-4' : ''}>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-bold">
+                <span>{label}{showPartValues && partValues?.[i] !== undefined && ` = ${partValues[i]}`}</span>
+                <span>{chunk ? `${total} ÷ ${size} = ${groups} ${groups === 1 ? 'group' : 'groups'}` :
+                  grouped ? `${groups} × ${size} = ${total}` : total}</span>
               </div>
-
-              <div className="mt-3">
-                <div className="flex flex-wrap gap-2">
-                  {mode === 'scaleGroups' && scaleFactor > 1 ? (
-                    Array.from({ length: scaleFactor }).map((_, g) => (
-                      <div
-                        key={`sg-${g}`}
-                        className="flex flex-wrap gap-1 rounded-2xl border-2 border-slate-200 bg-slate-50 p-2"
-                        aria-label={`${label} group ${g + 1}`}
-                      >
-                        {Array.from({ length: baseCount }).map((__, i) => (
-                          <div
-                            key={`${g}-${i}`}
-                            className="relative grid h-7 w-7 place-items-center rounded-xl shadow-sm sm:h-8 sm:w-8"
-                            style={blockStyle(style.color, pattern)}
-                          >
-                            {canShowUnitInsideBlocks ? (
-                              <span className="select-none text-[11px] font-black text-white drop-shadow sm:text-xs">
-                                {unitText}
-                              </span>
-                            ) : null}
-                          </div>
-                        ))}
+              <div className="flex flex-wrap gap-3" key={chunk ? 'divide' : 'scale'}>
+                {Array.from({ length: groups }, (_, g) => (
+                  <div key={g} className={chunk || grouped ? 'blocks grouped' : 'blocks'}
+                    style={{ animationDelay: `${g * 45}ms` }}>
+                    {Array.from({ length: size }, (_, j) => (
+                      <div key={j} className="unit" style={{
+                        ...blockStyle(i ? 'var(--bar-b)' : 'var(--bar-a)', pattern),
+                        animationDelay: `${Math.min(g + j, 15) * 30}ms`,
+                      }}>
+                        {showUnitValueOnBlocks && unitValue !== undefined && <span className="reveal">{unitValue}</span>}
                       </div>
-                    ))
-                  ) : mode === 'chunks' && usedChunk ? (
-                    Array.from({ length: flatCount / usedChunk }).map((_, g) => (
-                      <div
-                        key={`cg-${g}`}
-                        className="flex flex-wrap gap-1 rounded-2xl border-2 border-slate-200 bg-slate-50 p-2"
-                        aria-label={`${label} chunk ${g + 1}`}
-                      >
-                        {Array.from({ length: usedChunk }).map((__, i) => (
-                          <div
-                            key={`${g}-${i}`}
-                            className="relative grid h-7 w-7 place-items-center rounded-xl shadow-sm sm:h-8 sm:w-8"
-                            style={blockStyle(style.color, pattern)}
-                          >
-                            {canShowUnitInsideBlocks ? (
-                              <span className="select-none text-[11px] font-black text-white drop-shadow sm:text-xs">
-                                {unitText}
-                              </span>
-                            ) : null}
-                          </div>
-                        ))}
-                      </div>
-                    ))
-                  ) : (
-                    Array.from({ length: flatCount }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="relative grid h-7 w-7 place-items-center rounded-xl shadow-sm sm:h-8 sm:w-8"
-                        style={blockStyle(style.color, pattern)}
-                        aria-label={`${label} unit ${i + 1}`}
-                      >
-                        {canShowUnitInsideBlocks ? (
-                          <span className="select-none text-[11px] font-black text-white drop-shadow sm:text-xs">
-                            {unitText}
-                          </span>
-                        ) : null}
-                      </div>
-                    ))
-                  )}
-                </div>
-                {showUnitText && !canShowUnitInsideBlocks ? (
-                  <div className="mt-3 text-sm font-bold text-slate-700">
-                    Each block is worth {unitText}.
+                    ))}
                   </div>
-                ) : null}
+                ))}
               </div>
             </div>
           )
         })}
       </div>
-    </div>
+      <p className="mt-4 text-sm font-medium text-slate-600">
+        {chunk ? `Each group contains ${chunk} blocks. Count the groups in each bar.` :
+          grouped ? `Both bars have ${scaleFactor} copies of their original group.` :
+          `Each block represents ${showUnitValueOnBlocks ? unitValue : 'one ratio part'}.`}
+      </p>
+    </section>
   )
 }

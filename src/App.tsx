@@ -6,19 +6,28 @@ import Practise from './routes/Practise'
 function App() {
   return (
     <div className="min-h-full">
-      <header className="sticky top-0 z-10 border-b-2 border-slate-200 bg-white/70 backdrop-blur">
+      <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-sky-500 to-violet-600 text-xl font-black text-white shadow-sm">
-              R
-            </div>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <img src="/ratio.svg" alt="" width="42" height="42" className="max-[359px]:hidden" />
             <div>
-              <div className="text-lg font-extrabold text-slate-900">Ratio Explorer</div>
-              <div className="text-xs font-semibold text-slate-700">See it. Group it. Scale it.</div>
+              <div className="text-base font-extrabold text-slate-900 sm:text-lg">Ratio Explorer</div>
+              <div className="hidden text-xs font-semibold text-slate-700 sm:block">See it. Group it. Scale it.</div>
             </div>
           </div>
 
-          <nav className="flex items-center gap-2">
+          <a
+            href="https://www.learningarcade.uk"
+            className="flex items-center gap-1.5 rounded-2xl border border-indigo-100 bg-indigo-50/70 py-1 pl-1.5 pr-2.5 transition-colors hover:border-indigo-300 hover:bg-indigo-100 sm:mr-auto sm:gap-2 sm:pr-3"
+          >
+            <img src="/learning-arcade-mascot.png" alt="" width="36" height="36" />
+            <div className="leading-tight">
+              <span className="block text-[11px] font-medium text-slate-600">Part of</span>
+              <span className="block text-xs font-bold text-indigo-900 sm:text-sm">Learning Arcade</span>
+            </div>
+          </a>
+
+          <nav className="flex w-full items-center justify-center gap-1 md:w-auto">
             <TopLink to="/">Explore</TopLink>
             <TopLink to="/practise">Practise</TopLink>
             <TopLink to="/master">Master</TopLink>
@@ -45,10 +54,10 @@ function TopLink({ to, children }: { to: string; children: string }) {
       end={to === '/'}
       className={({ isActive }) =>
         [
-          'inline-flex h-11 items-center justify-center rounded-2xl px-4 text-sm font-extrabold leading-none transition',
+          'inline-flex h-11 items-center rounded-xl px-3 text-sm font-bold transition',
           isActive
-            ? 'bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white shadow-sm'
-            : 'bg-white text-slate-900 shadow-sm hover:bg-slate-50',
+            ? 'bg-indigo-700 text-white'
+            : 'text-slate-700 hover:bg-slate-50',
         ].join(' ')
       }
     >
